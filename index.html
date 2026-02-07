@@ -1,0 +1,163 @@
+<!-- DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lector QR</title>
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.10/html5-qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #reader {
+            width: 300px;
+            margin: 20px auto;
+        }
+
+        #result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        button, input[type="file"] {
+            margin: 8px;
+            padding: 10px 16px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>📷 Lector de Código QR</h2>
+
+<button id="btnStart">📸 Iniciar cámara</button><br>
+
+<input type="file" id="fileInput" accept="image/*">
+
+<div id="reader"></div>
+<div id="result">Esperando escaneo...</div>
+
+<script>
+    const resultDiv = document.getElementById("result");
+    const btnStart = document.getElementById("btnStart");
+    const fileInput = document.getElementById("fileInput");
+
+    const html5QrCode = new Html5Qrcode("reader");
+    let isRunning = false;
+
+    // ---------- ESCANEO POR CÁMARA ----------
+    btnStart.addEventListener("click", async () => {
+        btnStart.disabled = true;
+        resultDiv.innerText = "📡 Intentando activar cámara...";
+
+        try {
+            await html5QrCode.start(
+                { facingMode: { exact: "environment" } },
+                { fps: 10, qrbox: 250 },
+                (decodedText) => {
+                    resultDiv.innerHTML = `✅ QR detectado:<br>${decodedText}`;
+                    html5QrCode.stop();
+                    isRunning = false;
+                    btnStart.disabled = false;
+                }
+            );
+
+            isRunning = true;
+            resultDiv.innerText = "📷 Cámara activa, escanea un QR";
+        }
+        catch (err) {
+            console.error(err);
+            btnStart.disabled = false;
+
+            resultDiv.innerText =
+                err.name === "NotReadableError"
+                    ? "📷 La cámara está en uso por otra app"
+                    : err.name === "NotAllowedError"
+                    ? "🚫 Permiso de cámara denegado"
+                    : err.name === "SecurityError"
+                    ? "🔒 Requiere HTTPS"
+                    : "❌ No se pudo iniciar la cámara";
+        }
+    });
+
+    // ---------- ESCANEO POR IMAGEN ----------
+    fileInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        resultDiv.innerText = "🖼️ Analizando imagen...";
+
+        try {
+            const decodedText = await html5QrCode.scanFile(file, true);
+            resultDiv.innerHTML = `✅ QR desde imagen:<br>${decodedText}`;
+        } catch (err) {
+            console.error(err);
+            resultDiv.innerText = "❌ No se detectó ningún QR en la imagen";
+        }
+    });
+</script>
+
+</body>
+</html -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lector QR</title>
+
+    <!-- Librería -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+
+    <h3>Lector de código QR</h3>
+
+    <div id="qr-reader" style="width: 500px;"></div>
+    <div id="qr-reader-results"></div>
+
+    <script>
+        // Esperar a que cargue el DOM
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const resultContainer = document.getElementById("qr-reader-results");
+            let lastResult = null;
+            let countResults = 0;
+
+            function onScanSuccess(decodedText, decodedResult) {
+                if (decodedText !== lastResult) {
+                    lastResult = decodedText;
+                    countResults++;
+
+                    console.log("Resultado:", decodedText, decodedResult);
+                    resultContainer.innerHTML = `
+                        <p><strong>Resultado:</strong> ${decodedText}</p>
+                        <p>Total escaneos: ${countResults}</p>
+                    `;
+                }
+            }
+
+            function onScanFailure(error) {
+                // errores normales de escaneo, se ignoran
+            }
+
+            const html5QrcodeScanner = new Html5QrcodeScanner(
+                "qr-reader",
+                {
+                    fps: 10,
+                    qrbox: 250
+                },
+                false
+            );
+
+            html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        });
+    </script>
+
+</body>
+</html>
+
